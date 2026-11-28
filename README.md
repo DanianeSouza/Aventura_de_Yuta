@@ -8,7 +8,7 @@
 
 Jogo de puzzle por turnos numa grelha, desenvolvido em **HTML, CSS e JavaScript puro**, sem frameworks, bibliotecas nem motor de jogo. Toda a renderização é feita em **Canvas 2D** e todo o som é gerado com a **Web Audio API**.
 
-**Jogar online:** https://danianesouza.github.io/aventura-de-yuta/
+**Jogar online:** https://danianesouza.github.io/Aventura_de_Yuta/
 
 Começou como trabalho da escola e foi continuado como projeto individual.
 
@@ -83,8 +83,8 @@ A pasta `src/` é a próxima versão do motor: separa o jogo em módulos ES e us
 Não há instalação nem build.
 
 ```bash
-git clone https://github.com/DanianeSouza/aventura-de-yuta.git
-cd aventura-de-yuta
+git clone https://github.com/DanianeSouza/Aventura_de_Yuta.git
+cd Aventura_de_Yuta
 ```
 
 Abrir o `index.html` no browser, ou servir a pasta com um servidor local, por exemplo a extensão **Live Server** do VS Code ou:
