@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Aventura de Yuta 🌌</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Inter:wght@400..900&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<canvas class="particle-canvas" id="particles"></canvas>
+<div id="toast-container"></div>
+
+<div id="mission-popup" class="mission-popup">
+  <div class="mp-header">🎉 Missão Cumprida!</div>
+  <div class="mp-title" id="mp-title">—</div>
+  <div class="mp-desc" id="mp-desc">—</div>
+  <div class="mp-reward" id="mp-reward">—</div>
+</div>
+
+<div id="theme-toast" class="theme-toast">
+  <div class="tt-icon" id="tt-icon">🌍</div>
+  <div class="tt-body">
+    <div class="tt-tag">Novo Mundo</div>
+    <div class="tt-name" id="tt-name">—</div>
+    <div class="tt-sub" id="tt-sub">—</div>
+  </div>
+</div>
+
+<div id="light-cinematic">
+  <div class="lc-bg"></div>
+  <div class="lc-content">
+    <div class="lc-light" id="lc-light">✨</div>
+    <div class="lc-text">Luz de <span id="lc-name">—</span> Recolhida</div>
+    <div class="lc-sub" id="lc-sub">Mais um planeta foi salvo do Buraco Negro.</div>
+  </div>
+</div>
+<div class="top-bar">
+  <button id="sound-toggle" class="action-btn" onclick="toggleSound()">🔇</button>
+  <div class="stars-bank">🪙 <span id="bank-total">0</span></div>
+</div>
+
+<div id="profiles-screen" class="screen active">
+  <div class="title-blob" style="animation: none;">👥</div>
+  <div class="game-title">Quem está<br>a jogar?</div>
+  <p class="subtitle">Escolhe o teu perfil ou cria um novo!</p>
+  
+  <div id="profiles-list" class="profiles-list"></div>
+  
+  <button class="btn" onclick="createNewProfile()">+ Novo Perfil</button>
+</div>
+
+<div id="title-screen" class="screen">
+  <div class="title-blob" id="title-yuta-preview"></div>
+  <div class="game-title">Aventura<br>de Yuta</div>
+  <p class="subtitle" id="current-player-name">Bem-vindo(a)!</p>
+  
+  <div class="btn-row">
+    <button class="btn" onclick="showScreen('level-screen')">🎮 Jogar</button>
+    <button class="btn btn-ghost" onclick="showScreen('shop-screen')">🛒 Loja</button>
+    <button class="btn btn-ghost" onclick="showScreen('achievements-screen')" style="border-color: #ffd700;">🏆 Missões</button>
+  </div>
+  <div class="btn-row" style="margin-top: 6px;">
+    <button class="btn btn-ghost btn-sm" onclick="showScreen('stats-screen')">📊 Estatísticas</button>
+    <button class="btn btn-ghost btn-sm" onclick="showScreen('profiles-screen')">← Trocar Jogador</button>
+  </div>
+</div>
+
+<div id="stats-screen" class="screen" style="max-height: 85vh; overflow-y: auto;">
+  <div class="section-title">📊 Estatísticas</div>
+  <p class="subtitle" id="stats-name" style="margin-top:-10px">—</p>
+  <div id="stats-grid" class="stats-grid"></div>
+  <button class="btn btn-ghost btn-sm" onclick="showScreen('title-screen')" style="margin-top: 15px;">← Início</button>
+</div>
+
+<div id="planet-story-screen" class="screen">
+  <div class="ps-icon" id="ps-icon">🌍</div>
+  <div class="ps-name" id="ps-name">Planeta —</div>
+  <div class="ps-sub" id="ps-sub">—</div>
+  <p class="ps-text" id="ps-text">...</p>
+  <button class="btn btn-ghost btn-sm" onclick="showScreen('level-screen')">← Voltar</button>
+</div>
+
+<div id="world-transition-screen" class="screen">
+  <div class="wt-tag">ATRAVESSANDO O BURACO NEGRO</div>
+  <canvas id="wt-canvas" width="320" height="320"></canvas>
+  <div class="wt-message" id="wt-message">Agora vamos salvar...</div>
+  <div class="wt-target">
+    <span class="wt-icon" id="wt-icon">🌍</span>
+    <span class="wt-name" id="wt-name">—</span>
+  </div>
+  <div class="wt-sub" id="wt-sub">—</div>
+  <button class="btn btn-ghost btn-sm" id="wt-skip-btn" onclick="skipWorldTransition()">Saltar →</button>
+</div>
+
+<div id="omen-screen" class="screen">
+  <div class="omen-tag">PRESSÁGIO</div>
+  <canvas id="omen-canvas" width="320" height="320"></canvas>
+  <div class="omen-world" id="omen-world">Mundo —</div>
+  <div class="omen-subtitle" id="omen-subtitle">—</div>
+  <div class="omen-skip-row">
+    <button class="btn btn-ghost btn-sm" id="omen-skip-btn" onclick="finishOmen()">Saltar →</button>
+  </div>
+</div>
+
+<div id="story-screen" class="screen">
+  <div class="story-header" id="story-title">Capítulo X</div>
+  <p class="story-text" id="story-text">...</p>
+  <button class="btn" onclick="closeStory()">Continuar ➔</button>
+</div>
+
+<div id="boss-reveal-screen" class="screen">
+  <div class="boss-reveal-tag">⚠ ENCONTRO DE BOSS</div>
+  <div class="boss-reveal-name" id="boss-reveal-name">—</div>
+  <div class="boss-reveal-title" id="boss-reveal-title">—</div>
+  <canvas id="boss-reveal-canvas" width="180" height="180"></canvas>
+  <p class="boss-reveal-desc" id="boss-reveal-desc">...</p>
+  <div class="boss-reveal-tip" id="boss-reveal-tip"></div>
+  <div class="btn-row">
+    <button class="btn btn-ghost btn-sm" onclick="showScreen('level-screen')">← Recuar</button>
+    <button class="btn" id="boss-fight-btn" onclick="closeStory()">⚔️ Enfrentar</button>
+  </div>
+</div>
+
+<div id="achievements-screen" class="screen" style="max-height: 80vh; overflow-y: auto;">
+  <div class="section-title">🏆 Conquistas</div>
+  <p class="subtitle" style="margin-top:-10px">Completa desafios e clica para resgatar!</p>
+  <div id="achievements-list" style="width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 10px;"></div>
+  <button class="btn btn-ghost btn-sm" onclick="showScreen('title-screen')" style="margin-top: 15px;">← Início</button>
+</div>
+
+<div id="shop-screen" class="screen" style="max-height: 80vh; overflow-y: auto;">
+  <div class="section-title">🛒 Loja Galáctica</div>
+  <p class="subtitle" style="margin-top:-10px">Gasta as tuas moedas (🪙) ganhas nas fases!</p>
+  
+  <div class="shop-section">Tom de Pele</div>
+  <div class="skin-grid" id="skin-grid"></div>
+
+  <div class="shop-section">Cabelos</div>
+  <div class="skin-grid" id="hair-grid"></div>
+
+  <div class="shop-section">Roupas</div>
+  <div class="skin-grid" id="outfit-grid"></div>
+
+  <div class="shop-section">Rostos</div>
+  <div class="skin-grid" id="face-grid"></div>
+
+  <div class="shop-section">Acessórios</div>
+  <div class="skin-grid" id="acc-grid"></div>
+
+  <div class="shop-section">Rastos de Luz (Trails) ✨</div>
+  <div class="skin-grid" id="trail-grid"></div>
+
+  <div class="shop-section">Pets Companheiros 🐾</div>
+  <div class="skin-grid" id="pet-grid"></div>
+
+  <div class="shop-section">Gadgets (Consumíveis) 🎒</div>
+  <div class="skin-grid" id="gadget-grid"></div>
+
+  <button class="btn btn-ghost btn-sm" onclick="showScreen('title-screen')" style="margin-top: 15px;">← Início</button>
+</div>
+
+<div id="level-screen" class="screen">
+  <div class="section-title" id="map-title">🗺️ Mapa Estelar</div>
+  <div class="level-grid" id="level-grid"></div>
+  <button class="btn btn-ghost btn-sm" onclick="showScreen('title-screen')">← Início</button>
+</div>
+
+<div id="game-screen" class="screen">
+  <div class="hud">
+    <div class="hud-stars" id="hud-stars">⭐⭐⭐</div>
+    <div class="hud-line">
+      <div class="hud-level" id="hud-level">Fase 1</div>
+      <div class="hud-side">
+        <span class="hud-timer" id="hud-timer">⏳ 00:00</span>
+        <span class="hud-moves" id="hud-moves">0 mov</span>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="game-canvas" width="336" height="336"></canvas>
+  
+  <div class="gadget-bar">
+    <button class="gadget-btn" onclick="useGadget('freeze')" id="btn-freeze">❄️<span class="badge" id="badge-freeze">0</span></button>
+    <button class="gadget-btn" onclick="useGadget('shield')" id="btn-shield">🛡️<span class="badge" id="badge-shield">0</span></button>
+    <button class="gadget-btn" onclick="useGadget('warp')" id="btn-warp">🌀<span class="badge" id="badge-warp">0</span></button>
+    <button class="gadget-btn ingame-shop-toggle" onclick="toggleInGameShop()" title="Comprar gadgets">🛒</button>
+  </div>
+
+  <div id="ingame-shop" class="ingame-shop">
+    <div class="ingame-shop-title">Mini-Loja · prémio in-game (+5🪙)</div>
+    <div class="ingame-shop-grid">
+      <button class="ingame-shop-card" onclick="buyGadgetInGame('freeze')">
+        <span class="igs-emoji">❄️</span><span class="igs-name">Congelador</span>
+        <span class="igs-cost">15🪙</span>
+      </button>
+      <button class="ingame-shop-card" onclick="buyGadgetInGame('shield')">
+        <span class="igs-emoji">🛡️</span><span class="igs-name">Escudo</span>
+        <span class="igs-cost">20🪙</span>
+      </button>
+      <button class="ingame-shop-card" onclick="buyGadgetInGame('warp')">
+        <span class="igs-emoji">🌀</span><span class="igs-name">Salto</span>
+        <span class="igs-cost">17🪙</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="btn-row btn-row-game">
+    <button class="btn btn-ghost btn-md" id="btn-hint" onclick="useHint()">💡 Dica</button>
+    <button class="btn btn-ghost btn-md" onclick="togglePause()" id="btn-pause">⏸ Pausa</button>
+    <button class="btn btn-ghost btn-md" onclick="restartLevelBtn()" id="btn-restart">↺ Tentar de novo</button>
+    <button class="btn btn-ghost btn-md" onclick="showScreen('level-screen')">📋 Sair</button>
+  </div>
+</div>
+
+<div id="pause-overlay">
+  <div class="pause-card">
+    <div class="pause-title">⏸ Pausado</div>
+    <div class="pause-sub">Respira fundo e regressa quando estiveres pronto.</div>
+    <div class="btn-row" style="margin-top:12px">
+      <button class="btn" onclick="togglePause()">▶ Retomar</button>
+      <button class="btn btn-ghost btn-sm" onclick="togglePause(); restartLevelBtn();">↺ Recomeçar</button>
+      <button class="btn btn-ghost btn-sm" onclick="togglePause(); showScreen('level-screen');">📋 Sair</button>
+    </div>
+  </div>
+</div>
+
+<div id="final-screen" class="screen">
+  <div class="final-tag">— FIM DA JORNADA —</div>
+  <canvas id="final-canvas" width="320" height="320"></canvas>
+  <div class="final-title">O Universo<br>Está Restaurado</div>
+  <p class="final-text" id="final-text">As dez Luzes voltam a brilhar. Cada planeta acende-se nos teus olhos. Yuta sorri — desta vez, em paz.</p>
+  <div class="final-credits">
+    Aventura de Yuta · Obrigada por jogares 💜
+  </div>
+  <div class="btn-row">
+    <button class="btn" onclick="closeFinalScreen()">↩ Voltar ao Início</button>
+  </div>
+</div>
+
+<div id="end-screen" class="screen">
+  <div class="win-title" id="end-title">🎉 Fase Completa!</div>
+  <div class="win-stars-row" id="win-stars"></div>
+  <div class="win-par-msg" id="end-msg" style="margin-bottom: 15px;"></div>
+  <div class="coins-earned" id="coins-earned" style="color: gold; font-weight: bold; font-size: 1.2rem; margin-bottom: 15px;"></div>
+  <div class="btn-row">
+    <button class="btn btn-ghost btn-sm" onclick="restartLevelBtn()" id="btn-end-restart">↺ Repetir</button>
+    <button class="btn btn-sm" id="next-btn" onclick="nextLevelBtn()">Próxima →</button>
+  </div>
+</div>
+
+<script src="js/script.js"></script>
+</body>
+</html>
